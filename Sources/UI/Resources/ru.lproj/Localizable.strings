@@ -166,6 +166,7 @@
 "editor.no-signing" = "Нет подписи для сборки приложений, и создать её не получилось — подробности в журнале ClaudeMultiAcc";
 "editor.load-failed" = "Не удалось прочитать список приложений (instances.json) — проверить название нельзя";
 "editor.not-verified-at" = "Сборка не прошла проверку на шаге «%@» — ничего не изменено";
+"editor.not-verified-reason" = "Причина: %@";
 "editor.leftover-trash-failed" = "Не удалось убрать прежний вход в Корзину — ничего не установлено";
 "editor.done.created" = "«%@» готово";
 "editor.done.saved" = "Сохранено";

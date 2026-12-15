@@ -166,6 +166,7 @@
 "editor.no-signing" = "There is no signing certificate for building apps, and creating one failed — see the ClaudeMultiAcc log for details";
 "editor.load-failed" = "Could not read the list of apps (instances.json) — the name cannot be checked";
 "editor.not-verified-at" = "The build failed the check at the “%@” step — nothing was changed";
+"editor.not-verified-reason" = "Reason: %@";
 "editor.leftover-trash-failed" = "Could not move the old sign-in to the Trash — nothing was installed";
 "editor.done.created" = "“%@” is ready";
 "editor.done.saved" = "Saved";

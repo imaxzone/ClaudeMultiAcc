@@ -229,7 +229,7 @@ public struct EditInstance: Sendable {
     let staged = URL(fileURLWithPath: report.stagedPath, isDirectory: true)
     guard report.verified else {
       discardBuild(staged)
-      throw EditInstanceError.notVerified(step: report.failure?.step)
+      throw EditInstanceError.notVerified(step: report.failure?.step, reason: report.failure?.message)
     }
     return staged
   }

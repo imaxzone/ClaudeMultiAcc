@@ -83,7 +83,8 @@ extension InstanceEditorViewModel {
       guard report.verified else {
         log.error("build not verified at \(report.failure?.step ?? "?", privacy: .public)")
         await discardBuild(slug: request.slug)
-        phase = .failed(Self.text(for: EditInstanceError.notVerified(step: report.failure?.step)))
+        phase = .failed(Self.text(for: EditInstanceError.notVerified(
+          step: report.failure?.step, reason: report.failure?.message)))
         return nil
       }
       return report

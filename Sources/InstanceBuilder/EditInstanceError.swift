@@ -24,7 +24,9 @@ public enum EditInstanceError: Error, Equatable, Sendable {
   case targetExists(String)
   /// Ad hoc builds are test builds only.
   case adhocIdentity
-  case notVerified(step: String?)
+  /// The staging build failed at `step`; `reason` is the step's raw English message (`BuildFailure.message`), which
+  /// only the window shows, tidied.
+  case notVerified(step: String?, reason: String? = nil)
   /// An update pass held `update.lock` for too long.
   case busy
   /// The running clone did not quit within 30 s; its name.
@@ -46,7 +48,7 @@ public enum EditInstanceError: Error, Equatable, Sendable {
     case .nothingToChange: BuilderText.string("edit.nothing-to-change")
     case .targetExists(let path): BuilderText.format("edit.target-exists", (path as NSString).lastPathComponent)
     case .adhocIdentity: BuilderText.string("edit.adhoc")
-    case .notVerified(let step):
+    case .notVerified(let step, _):
       step.map { BuilderText.format("edit.not-verified-at", $0) } ?? BuilderText.string("edit.not-verified")
     case .busy: BuilderText.string("edit.busy")
     case .stillRunning(let name): BuilderText.format("edit.still-running", name)
@@ -77,7 +79,8 @@ extension EditInstanceError: CustomStringConvertible {
     case .nothingToChange: "name and badge are unchanged"
     case .targetExists(let path): "\(path) already exists"
     case .adhocIdentity: "ad hoc builds cannot be installed"
-    case .notVerified(let step): "the build did not verify (step \(step ?? "?"))"
+    case .notVerified(let step, let reason):
+      "the build did not verify (step \(step ?? "?"))" + (reason.map { ": \($0)" } ?? "")
     case .busy: "update.lock is held by an update pass"
     case .stillRunning(let name): "'\(name)' did not quit in \(EditInstance.quitTimeout.components.seconds) s"
     case .installFailed(let step, let message): "\(step) failed (\(message)); undone"

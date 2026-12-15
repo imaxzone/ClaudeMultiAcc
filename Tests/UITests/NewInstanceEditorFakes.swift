@@ -10,6 +10,8 @@ final class EditorFakeServices: InstanceEditorServices {
   struct Knobs: Sendable {
     var identity: SigningIdentity? = .certificate(sha1: String(repeating: "AB", count: 20), keychain: nil)
     var verified = true
+    /// What the failed step reports while `verified` is false.
+    var failureMessage = "bad signature"
     var buildError: (any Error & Sendable)?
     var installError: (any Error & Sendable)?
     var editError: (any Error & Sendable)?
@@ -49,7 +51,7 @@ final class EditorFakeServices: InstanceEditorServices {
       stagedPath: "/tmp/staging/\(request.slug).noindex/\(request.displayName).app", identityKind: identity.kind,
       steps: [StepRecord(name: "copy", ok: true, ms: 10, detail: "ok")], verification: [],
       smoke: [SmokeCheck(name: "info-id", passed: true, detail: "ok")], designatedRequirement: nil, requirementFile: nil,
-      failure: knobs.verified ? nil : BuildFailure(step: "verify", message: "bad signature"), verified: knobs.verified,
+      failure: knobs.verified ? nil : BuildFailure(step: "verify", message: knobs.failureMessage), verified: knobs.verified,
       startedAt: Date(timeIntervalSince1970: 0), finishedAt: Date(timeIntervalSince1970: 1))
   }
 

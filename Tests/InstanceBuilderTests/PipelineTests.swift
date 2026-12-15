@@ -353,6 +353,21 @@ import Testing
     #expect(!runner.commandLines.contains { $0.prefix(3) == ["iconutil", "-c", "iconset"] })
   }
 
+  /// A registered icon without room for the badge (a custom icon of another shape, a translucent one) must not stop
+  /// the build: the badge goes on the source's `electron.icns`, the image the editor's preview shows.
+  @Test func aWorkspaceIconWithoutRoomForTheBadgeFallsBackToElectronIcns() async throws {
+    let f = try makeFixture()
+    defer { try? FileManager.default.removeItem(at: f.root) }
+    let runner = try PipelineFakeRunner.make(spec: f.spec)
+    let icons = FakeIconProvider(side: 1024, alpha: 0.9)
+    let report = try await pipeline(f, runner: runner, env: environment(f), icons: icons)
+      .build(spec: f.spec, source: f.source, identity: .adhoc, intent: .stagingOnly)
+    #expect(report.verified, "\(report.failure.map { "\($0.step): \($0.message)" } ?? "")")
+    #expect(icons.requested == [f.source.path])
+    #expect(report.steps.first { $0.name == "badge" }?.detail
+      == "base=electron.icns 1024px (no room for the badge on the workspace icon)")
+  }
+
   /// The vendor helpers load `Contents/Frameworks` with library validation: the clone keeps that folder
   /// byte-identical to the source (ShipIt included) and never re-signs anything in it.
   @Test func vendorFrameworksAreNeverModifiedOrResigned() async throws {

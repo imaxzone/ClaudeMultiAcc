@@ -345,8 +345,8 @@ public final class InstanceEditorViewModel: ObservableObject {
   /// The text for any failure of the window's flows.
   static func text(for error: any Error) -> String {
     switch error {
-    case EditInstanceError.notVerified(let step?):
-      InstanceEditorText.notVerified(step: BuildSummary.stepTitle(step))
+    case EditInstanceError.notVerified(let step?, let reason):
+      InstanceEditorText.notVerified(step: BuildSummary.stepTitle(step), reason: reason.map { BuildSummary.reason($0) })
     case let error as EditInstanceError: error.userMessage
     default: UserMessage.text(for: error)
     }

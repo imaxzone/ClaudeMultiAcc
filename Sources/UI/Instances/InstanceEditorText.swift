@@ -64,7 +64,10 @@ enum InstanceEditorText {
   static var reinstallFailed: String { UIText.string("editor.failure.reinstall") }
   static var noSigning: String { UIText.string("editor.no-signing") }
   static var loadFailed: String { UIText.string("editor.load-failed") }
-  static func notVerified(step: String) -> String { UIText.format("editor.not-verified-at", step) }
+  static func notVerified(step: String, reason: String?) -> String {
+    let text = UIText.format("editor.not-verified-at", step)
+    return reason.map { text + "\n" + UIText.format("editor.not-verified-reason", $0) } ?? text
+  }
   static var leftoverTrashFailed: String { UIText.string("editor.leftover-trash-failed") }
   static func created(_ name: String) -> String { UIText.format("editor.done.created", name) }
   static var saved: String { UIText.string("editor.done.saved") }

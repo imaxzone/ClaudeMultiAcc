@@ -124,8 +124,9 @@ public actor InstanceBuildPipeline {
     _ source: URL, spec: CloneSpec, buildDir: URL, teamId: String
   ) async throws -> ((SourceSnapshot, BadgeBase?), String) {
     let (snapshot, detail) = try await captureSource(source, buildDir: buildDir, teamId: teamId)
-    guard spec.badge != nil else { return ((snapshot, nil), "\(detail), badge none") }
-    let (image, base) = try await badgeStep.baseImage(source: source, workDir: buildDir.appendingPathComponent("work/badge"))
+    guard let label = spec.badge else { return ((snapshot, nil), "\(detail), badge none") }
+    let work = buildDir.appendingPathComponent("work/badge")
+    let (image, base) = try await badgeStep.baseImage(source: source, label: label, workDir: work)
     return ((snapshot, BadgeBase(image: image, detail: base)), "\(detail), badge \(base)")
   }
 

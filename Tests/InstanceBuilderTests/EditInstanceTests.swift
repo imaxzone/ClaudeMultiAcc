@@ -79,9 +79,10 @@ import Testing
     let f = try EditFixture()
     let before = try await f.work()
     let apps = EditFakeApps(running: [workId], log: f.log)
-    await #expect(throws: EditInstanceError.notVerified(step: "verify")) {
+    let error = await #expect(throws: EditInstanceError.self) {
       _ = try await f.apply(f.engine(apps: apps, verified: false), name: "Claude Job", badge: "J")
     }
+    #expect(error?.description == "the build did not verify (step verify): boom")
     #expect(f.log.all == ["build(stagingOnly,certificate,work)"])
     #expect(f.marker("Claude Work.app") == "old")
     #expect(try await f.work() == before)
@@ -209,7 +210,7 @@ import Testing
       .storeUnreadable("x"), .notFound("x"), .notEditable(name: "Claude", reason: .official),
       .notEditable(name: "A", reason: .noApp), .notEditable(name: "A", reason: .legacy),
       .notEditable(name: "A", reason: .incomplete), .invalid([.emptyName]), .nothingToChange, .targetExists("/A/B.app"),
-      .adhocIdentity, .notVerified(step: "sign"), .notVerified(step: nil), .busy, .stillRunning("Claude Work"),
+      .adhocIdentity, .notVerified(step: "sign", reason: "boom"), .notVerified(step: nil), .busy, .stillRunning("Claude Work"),
       .installFailed(step: "register", message: "boom"), .compensationFailed(step: "store", leftAt: "/A/B.app"),
       .unsafePath(.changed(name: "A", path: "/A/B.app")), .unsafePath(.bundleId(name: "A", bundleId: "com.boom")),
     ]

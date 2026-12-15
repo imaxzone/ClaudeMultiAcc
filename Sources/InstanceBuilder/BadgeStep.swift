@@ -13,7 +13,8 @@ import Support
 /// Base image: the registered icon of the official source app (`NSWorkspace`, the Assets.car icon), only when the
 /// source lies in `officialAppsRoot` and outside staging (G4). Any other source (a Claude ClaudeMultiAcc downloaded)
 /// takes the registered icon of `<officialAppsRoot>/Claude.app` when that is a real directory outside staging, so every
-/// clone keeps the official icon. Otherwise, or when that yields nothing ≥ 512 px, the largest image of the source's
+/// clone keeps the official icon. Otherwise, or when that yields nothing ≥ 512 px or an icon without room for the badge
+/// (a custom icon of another shape set in Finder, a translucent one), the largest image of the source's
 /// `electron.icns`. The pipeline reads it with `baseImage` before `recheck-source` and never queries the icon of a
 /// staged bundle. All intermediate files live in `workDir` (same volume as the clone).
 public struct BadgeStep: Sendable {
@@ -42,16 +43,22 @@ public struct BadgeStep: Sendable {
     try await IcnsTool(runner: runner).writeIcns(from: badged, to: icns, workDir: workDir.appendingPathComponent("write"))
   }
 
-  /// The base image and a detail line naming it (see the type comment); reads only the source.
-  public func baseImage(source: URL, workDir: URL) async throws -> (CGImage, String) {
-    if isOfficialSource(source) {
-      if let icon = renderedIcon(source) { return (icon, "base=workspace-icon \(icon.width)px") }
-    } else if let official = installedOfficialApp(), let icon = renderedIcon(official) {
-      return (icon, "base=workspace-icon (official) \(icon.width)px")
+  /// The base image for the badge `label` and a detail line naming it (see the type comment); reads only the source.
+  public func baseImage(source: URL, label: String, workDir: URL) async throws -> (CGImage, String) {
+    let workspace = workspaceIcon(source)
+    if let (icon, name) = workspace, BadgeCompositor.hasRoom(on: icon, style: .standard(label: label)) {
+      return (icon, "base=\(name) \(icon.width)px")
     }
     let icns = source.appendingPathComponent(SourceFacts.icnsPath)
     let image = try await IcnsTool(runner: runner).extractLargest(from: icns, workDir: workDir.appendingPathComponent("extract"))
-    return (image, "base=electron.icns \(image.width)px")
+    let reason = workspace == nil ? "" : " (no room for the badge on the workspace icon)"
+    return (image, "base=electron.icns \(image.width)px\(reason)")
+  }
+
+  /// The registered icon of an official `source`, else of the installed official app, and its name in the detail line.
+  private func workspaceIcon(_ source: URL) -> (CGImage, String)? {
+    if isOfficialSource(source) { return renderedIcon(source).map { ($0, "workspace-icon") } }
+    return installedOfficialApp().flatMap(renderedIcon).map { ($0, "workspace-icon (official)") }
   }
 
   private func renderedIcon(_ app: URL) -> CGImage? {

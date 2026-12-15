@@ -93,7 +93,7 @@ import Testing
   @Test func anUnverifiedReinstallChangesNothing() async throws {
     let f = try EditFixture()
     let before = try await f.work()
-    await #expect(throws: EditInstanceError.notVerified(step: "verify")) {
+    await #expect(throws: EditInstanceError.notVerified(step: "verify", reason: "boom")) {
       _ = try await f.apply(f.engine(verified: false), name: "Claude Work", badge: "W", reinstall: true)
     }
     #expect(f.log.all == ["build(stagingOnly,certificate,work)"])

@@ -171,6 +171,14 @@ func writeIconArtifact(_ image: CGImage, name: String) throws -> URL {
     }
   }
 
+  /// Only an icon the badge cannot fit on has no room; an invalid label is not the icon's fault (`compose` throws it).
+  @Test func hasRoomJudgesTheIconOnly() throws {
+    let icon = try TestImages.appIconLike()
+    #expect(BadgeCompositor.hasRoom(on: icon, style: .standard(label: "Work")))
+    #expect(BadgeCompositor.hasRoom(on: icon, style: .standard(label: "TOOLONG")))
+    #expect(!BadgeCompositor.hasRoom(on: try TestImages.transparent(), style: .standard(label: "Work")))
+  }
+
   /// Badge-layer pixels with alpha ≥ 128 where the base alpha is below 250 (independent of the compositor's check).
   static func badgePixelsOutsideTheBody(layer: CGImage, base: CGImage) throws -> Int {
     let (badge, body) = (try PixelBuffer(layer), try PixelBuffer(base))

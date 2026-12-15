@@ -86,5 +86,7 @@ import Testing
     #expect(InstanceEditorText.installText.hasSuffix("choose Always Allow."))
     #expect(InstanceEditorViewModel.text(for: EditInstanceError.notVerified(step: "sign"))
       == "The build failed the check at the “Signing” step — nothing was changed")
+    #expect(InstanceEditorViewModel.text(for: EditInstanceError.notVerified(step: "sign", reason: "100% bad"))
+      == "The build failed the check at the “Signing” step — nothing was changed\nReason: 100% bad")
   }
 }

@@ -44,6 +44,17 @@ public enum BadgeCompositor {
     return try canvas.composited(with: fit(canvas: canvas, style: style).layer)
   }
 
+  /// Whether `compose` finds room for the badge on `base`. Only `BadgeError.badgeOutsideIcon` means no: any other
+  /// problem (an invalid label) has nothing to do with `base` and is left for `compose` to throw.
+  public static func hasRoom(on base: CGImage, style: BadgeStyle) -> Bool {
+    do {
+      _ = try fit(base: base, style: style)
+      return true
+    } catch {
+      return error as? BadgeError != .badgeOutsideIcon
+    }
+  }
+
   /// The largest layout whose badge stays on the opaque body of `base`; throws `BadgeError.badgeOutsideIcon`.
   static func fit(base: CGImage, style: BadgeStyle) throws -> BadgeFit {
     try style.validate()

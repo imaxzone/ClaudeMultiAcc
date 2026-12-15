@@ -171,9 +171,34 @@ import Testing
     let m = await model(.add, services)
     m.name = "Claude mv2"
     await m.submit()
-    #expect(m.phase == .failed("Сборка не прошла проверку на шаге «Проверка подписи» — ничего не изменено"))
+    #expect(m.phase == .failed(
+      "Сборка не прошла проверку на шаге «Проверка подписи» — ничего не изменено\nПричина: bad signature"))
     #expect(services.recorded == ["build(mv2,Claude mv2,mv2)", "discard(mv2)"])
     #expect(m.canSubmit && m.failureTitle == "Не удалось создать")
+  }
+
+  /// The build folder is removed after a failure, so the window is where the reason is seen: one short line, without
+  /// the home folder's name or secrets (people send screenshots of it).
+  @Test(arguments: [
+    ("cp failed (1): \(NSHomeDirectory())/Library/x: denied", "cp failed (1): ~/Library/x: denied"),
+    ("cannot open \(NSHomeDirectory()): denied", "cannot open ~: denied"),
+    ("cannot open \(NSHomeDirectory())2/x", "cannot open \(NSHomeDirectory())2/x"),
+    ("codesign failed (1):\n  a.app: error\n\n  b", "codesign failed (1): a.app: error b"),
+    ("bad token=abc123 for me@example.com", "bad token=<redacted> for <email>"),
+    (String(repeating: "x", count: 500), String(repeating: "x", count: 200) + "…"),
+  ])
+  func theReasonOfAFailedBuildIsTidied(message: String, shown: String) async throws {
+    var knobs = EditorFakeServices.Knobs()
+    knobs.verified = false
+    knobs.failureMessage = message
+    let m = await model(.add, EditorFakeServices(existing: try four(), knobs))
+    m.name = "Claude mv2"
+    await m.submit()
+    guard case .failed(let text) = m.phase else {
+      Issue.record("not failed: \(m.phase)")
+      return
+    }
+    #expect(text.components(separatedBy: "\n").last == "Причина: \(shown)")
   }
 
   @Test func installAndBuildErrorsAreRussian() async throws {
